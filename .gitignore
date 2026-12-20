@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.idea/
+*.iml
+.vscode/
+src/logs.json
+src/logs.txt
+src/alerts.json
+src/audit_logs.json
+.DS_Store
+src/metrics.db
+*.db
