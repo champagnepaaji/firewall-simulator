@@ -1,4 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for
+import os
+
+from flask import Flask, render_template, request, redirect, session, url_for
 from metrics import get_metrics
 from auth import login_user, logout_user, is_logged_in, is_admin
 from firewall import check_packet
@@ -8,7 +10,7 @@ from audit import log_audit
 from alerts import load_alerts
 
 app = Flask(__name__)
-app.secret_key = "supersecretkey"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-me")
 
 
 # -------------------- LOGIN --------------------
@@ -110,11 +112,12 @@ def manage_rules():
 
 @app.route("/rules/delete/<int:rule_id>", methods=["POST"])
 def delete_rule(rule_id):
-    global firewall_rules
-
-    firewall_rules = [r for r in firewall_rules if r["id"] != rule_id]
-    save_rules(firewall_rules)
+    rule = next((r for r in firewall_rules if r["id"] == rule_id), None)
+    if rule is None:
+        return "Rule not found", 404
     before = rule.copy()
+    firewall_rules.remove(rule)
+    save_rules(firewall_rules)
     log_audit(session["user"], "DELETE_RULE", rule_id, before=before)
     return redirect("/rules")
 
@@ -135,6 +138,7 @@ def edit_rule(rule_id):
 def update_rule(rule_id):
     for rule in firewall_rules:
         if rule["id"] == rule_id:
+            before = rule.copy()
             rule["priority"] = int(request.form["priority"])
             rule["action"] = request.form["action"]
             rule["protocol"] = request.form.get("protocol") or None
@@ -142,8 +146,7 @@ def update_rule(rule_id):
                 int(request.form["dst_port"])
                 if request.form.get("dst_port")
                 else None
-            ) # modify rule
-            before = rule.copy()
+            )  # modify rule
             log_audit(session["user"], "EDIT_RULE", rule_id, before=before, after=rule)
             save_rules(firewall_rules)
             break
@@ -156,7 +159,7 @@ def update_rule(rule_id):
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
-        port=5000,
+        port=int(os.environ.get("PORT", "5000")),
         debug=False,
         use_reloader=False
     )
