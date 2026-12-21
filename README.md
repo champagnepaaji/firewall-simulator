@@ -68,10 +68,10 @@ be overridden with the `ADMIN_PASSWORD` / `ANALYST_PASSWORD` environment
 variables (see `.env.example`). Set `FLASK_SECRET_KEY` to a long random
 string outside local demos.
 
-| Username  | Password    | Role    | Permissions                          |
+| Username  | Role    | Permissions                          |
 |-----------|-------------|---------|--------------------------------------|
-| `admin`   | `admin123`  | Admin   | Manage rules, dashboard, firewall    |
-| `analyst` | `analyst123`| Analyst | View-only firewall and dashboard     |
+| `admin` | Admin   | Manage rules, dashboard, firewall    |
+| `analyst` | Analyst | View-only firewall and dashboard     |
 
 ## Project structure
 
